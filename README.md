@@ -1,6 +1,6 @@
 # Hippocampus
 
-A memory system for AI agents and applications, available as two independent packages:
+A memory system for AI agents and applications, providing persistent, intelligent memory that helps AI remember context across conversations. Available as two independent packages — a self-hosted memory server and an embedded SDK.
 
 ## Packages
 
@@ -13,18 +13,38 @@ These are **independent packages**. The SDK does not call the server — it is a
 
 ---
 
-## Server
+## Features
 
-A self-hosted backend memory engine (Express + TypeScript) with:
-
-- **Hybrid Search** — Combines vector similarity, BM25 keyword matching, recency, and signal boosting
+- **Hybrid Search** — Combines vector similarity, BM25 keyword matching, recency, and signal boosting for accurate memory retrieval
 - **Temporal Facts** — Track facts that change over time with automatic expiration and time-travel queries
 - **Associative Memory** — Synapses link related memories for contextual recall
+- **LLM-Powered Condensation** — Automatically condenses conversation history into compact, meaningful summaries via the SDK
 - **Multi-tenant** — Owner-based isolation for multiple users or agents
-- **Pluggable Embeddings** — Native (zero deps), OpenAI, or Ollama
-- **Dual Database Support** — PostgreSQL + pgvector for production, SQLite for development
+- **Pluggable Storage** — SQLite, Redis, S3, or custom backends for the SDK; PostgreSQL + pgvector or SQLite for the server
+- **Pluggable Embeddings** — Native (zero deps), OpenAI, or Ollama embedding providers
+- **Docker Support** — Containerized deployment for the server
 
-### Quick Start
+---
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) >= 18
+- [pnpm](https://pnpm.io/) (recommended package manager)
+- **For the server (optional):** PostgreSQL with [pgvector](https://github.com/pgvector/pgvector) extension for production use (SQLite works out of the box for development)
+- **For the SDK:** An LLM provider supported by [`@juspay/neurolink`](https://www.npmjs.com/package/@juspay/neurolink) (e.g., Google AI, OpenAI)
+
+### Installation
+
+**Clone the repository:**
+
+```bash
+git clone https://github.com/juspay/hippocampus.git
+cd hippocampus
+```
+
+**Server:**
 
 ```bash
 cd server
@@ -39,19 +59,19 @@ curl http://localhost:4477/api/health
 # {"status":"ok","database":"sqlite","timestamp":"..."}
 ```
 
-### PostgreSQL + pgvector
+**SDK (as a dependency in your project):**
 
 ```bash
-export HC_PG_HOST=localhost
-export HC_PG_PORT=5432
-export HC_PG_USER=postgres
-export HC_PG_PASSWORD=yourpassword
-export HC_PG_DATABASE=hippocampus
-
-pnpm run dev
+pnpm add @juspay/hippocampus
 ```
 
-### REST API
+---
+
+## Usage
+
+### Server
+
+#### REST API
 
 ```bash
 # Store a memory
@@ -70,7 +90,7 @@ curl -X POST http://localhost:4477/api/chronicles \
   -d '{"ownerId": "user-123", "entity": "user-123", "attribute": "phone", "value": "iPhone 16 Pro"}'
 ```
 
-### API Endpoints
+#### API Endpoints
 
 | Group | Endpoints | Description |
 |-------|-----------|-------------|
@@ -79,7 +99,7 @@ curl -X POST http://localhost:4477/api/chronicles \
 | **Nexuses** | `POST /api/nexuses` | Chronicle relationships |
 | **System** | `GET /api/health`, `GET /api/status`, `POST /api/decay/run` | Health, stats, and maintenance |
 
-### Search Algorithm
+#### Search Algorithm
 
 ```
 finalScore = (0.30 x vectorScore)      // semantic similarity
@@ -89,7 +109,19 @@ finalScore = (0.30 x vectorScore)      // semantic similarity
            + (0.15 x synapseBoost)     // associative connections
 ```
 
-### Server Configuration
+#### PostgreSQL + pgvector
+
+```bash
+export HC_PG_HOST=localhost
+export HC_PG_PORT=5432
+export HC_PG_USER=postgres
+export HC_PG_PASSWORD=yourpassword
+export HC_PG_DATABASE=hippocampus
+
+pnpm run dev
+```
+
+#### Server Configuration
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -102,7 +134,7 @@ finalScore = (0.30 x vectorScore)      // semantic similarity
 | `HC_EMBEDDER_PROVIDER` | `native` | Embedding provider: `native`, `openai`, `ollama` |
 | `HC_LOG_LEVEL` | `off` | Log levels: `debug,info,warn,error` or `off` |
 
-### Docker
+#### Docker
 
 ```bash
 cd server
@@ -110,17 +142,9 @@ docker build -t hippocampus .
 docker run -p 4477:4477 hippocampus
 ```
 
----
-
-## SDK
+### SDK
 
 An embedded memory SDK (`@juspay/hippocampus`) that maintains a condensed, per-user memory summary using LLM-powered condensation. No server required — storage is pluggable (SQLite, Redis, S3, or custom).
-
-### Quick Start
-
-```bash
-pnpm add @juspay/hippocampus
-```
 
 ```typescript
 import { Hippocampus } from '@juspay/hippocampus';
@@ -187,6 +211,29 @@ pnpm test              # all tests
 pnpm run test:api      # API integration tests
 pnpm run test:temporal # Chronicle/temporal tests
 ```
+
+## Contributing
+
+Contributions are welcome! Here's how to get started:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feat/my-feature`)
+3. Make your changes
+4. Run the linter and formatter (SDK):
+   ```bash
+   cd sdk
+   pnpm run lint:fix
+   pnpm run format
+   ```
+5. Run the tests (server):
+   ```bash
+   cd server
+   pnpm test
+   ```
+6. Commit your changes using [conventional commits](https://www.conventionalcommits.org/) (e.g., `feat: add new storage backend`, `fix: correct search scoring`)
+7. Push to your fork and open a pull request
+
+Please ensure your code follows the existing style and passes all checks before submitting.
 
 ## License
 
