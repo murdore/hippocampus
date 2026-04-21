@@ -1,5 +1,10 @@
 # Hippocampus
 
+[![CI](https://github.com/adarshjuspay/hippocampus/actions/workflows/ci.yml/badge.svg)](https://github.com/adarshjuspay/hippocampus/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@juspay/hippocampus)](https://www.npmjs.com/package/@juspay/hippocampus)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+
 A memory system for AI agents and applications, available as two independent packages:
 
 ## Packages
@@ -13,18 +18,23 @@ These are **independent packages**. The SDK does not call the server — it is a
 
 ---
 
-## Server
+## Getting Started
 
-A self-hosted backend memory engine (Express + TypeScript) with:
+### Prerequisites
 
-- **Hybrid Search** — Combines vector similarity, BM25 keyword matching, recency, and signal boosting
-- **Temporal Facts** — Track facts that change over time with automatic expiration and time-travel queries
-- **Associative Memory** — Synapses link related memories for contextual recall
-- **Multi-tenant** — Owner-based isolation for multiple users or agents
-- **Pluggable Embeddings** — Native (zero deps), OpenAI, or Ollama
-- **Dual Database Support** — PostgreSQL + pgvector for production, SQLite for development
+- [Node.js](https://nodejs.org) >= 18
+- [pnpm](https://pnpm.io) (recommended package manager)
 
-### Quick Start
+### Clone the Repository
+
+```bash
+git clone https://github.com/adarshjuspay/hippocampus.git
+cd hippocampus
+```
+
+### Server
+
+The server is a self-hosted backend memory engine (Express + TypeScript) with hybrid search, temporal facts, and associative linking.
 
 ```bash
 cd server
@@ -39,7 +49,7 @@ curl http://localhost:4477/api/health
 # {"status":"ok","database":"sqlite","timestamp":"..."}
 ```
 
-### PostgreSQL + pgvector
+#### PostgreSQL + pgvector
 
 ```bash
 export HC_PG_HOST=localhost
@@ -51,7 +61,7 @@ export HC_PG_DATABASE=hippocampus
 pnpm run dev
 ```
 
-### REST API
+#### REST API
 
 ```bash
 # Store a memory
@@ -70,7 +80,7 @@ curl -X POST http://localhost:4477/api/chronicles \
   -d '{"ownerId": "user-123", "entity": "user-123", "attribute": "phone", "value": "iPhone 16 Pro"}'
 ```
 
-### API Endpoints
+#### API Endpoints
 
 | Group | Endpoints | Description |
 |-------|-----------|-------------|
@@ -79,7 +89,7 @@ curl -X POST http://localhost:4477/api/chronicles \
 | **Nexuses** | `POST /api/nexuses` | Chronicle relationships |
 | **System** | `GET /api/health`, `GET /api/status`, `POST /api/decay/run` | Health, stats, and maintenance |
 
-### Search Algorithm
+#### Search Algorithm
 
 ```
 finalScore = (0.30 x vectorScore)      // semantic similarity
@@ -89,7 +99,7 @@ finalScore = (0.30 x vectorScore)      // semantic similarity
            + (0.15 x synapseBoost)     // associative connections
 ```
 
-### Server Configuration
+#### Server Configuration
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -102,7 +112,7 @@ finalScore = (0.30 x vectorScore)      // semantic similarity
 | `HC_EMBEDDER_PROVIDER` | `native` | Embedding provider: `native`, `openai`, `ollama` |
 | `HC_LOG_LEVEL` | `off` | Log levels: `debug,info,warn,error` or `off` |
 
-### Docker
+#### Docker
 
 ```bash
 cd server
@@ -112,11 +122,9 @@ docker run -p 4477:4477 hippocampus
 
 ---
 
-## SDK
+### SDK
 
 An embedded memory SDK (`@juspay/hippocampus`) that maintains a condensed, per-user memory summary using LLM-powered condensation. No server required — storage is pluggable (SQLite, Redis, S3, or custom).
-
-### Quick Start
 
 ```bash
 pnpm add @juspay/hippocampus
@@ -188,6 +196,41 @@ pnpm run test:api      # API integration tests
 pnpm run test:temporal # Chronicle/temporal tests
 ```
 
+## Contributing
+
+Contributions are welcome! Here's how to get started:
+
+1. **Fork** the repository and clone your fork locally.
+2. **Create a branch** for your change:
+   ```bash
+   git checkout -b feat/my-feature
+   ```
+3. **Install dependencies** for the package you're working on:
+   ```bash
+   cd server && pnpm install   # for server changes
+   cd sdk && pnpm install      # for SDK changes
+   ```
+4. **Make your changes** and ensure they follow the existing code style:
+   - The SDK uses ESLint and Prettier — run `pnpm run lint` and `pnpm run format:check` before committing.
+   - Both packages use TypeScript strict mode and ES modules.
+5. **Run tests** to verify nothing is broken:
+   ```bash
+   cd server && pnpm test
+   ```
+6. **Commit** using [conventional commits](https://www.conventionalcommits.org):
+   ```
+   feat(sdk): add new storage backend
+   fix(server): handle empty search query
+   ```
+7. **Open a pull request** against the `main` branch with a clear description of your changes.
+
+### Code Style
+
+- **TypeScript** — strict mode, ES2022 target
+- **ES Modules** — `"type": "module"` in all packages
+- **Formatting** — 2-space indentation, single quotes, semicolons (Prettier config in SDK)
+- **Naming** — PascalCase for types/classes, camelCase for functions/variables, SCREAMING_SNAKE_CASE for constants
+
 ## License
 
-MIT
+MIT — see the [LICENSE](./LICENSE) file for details.
